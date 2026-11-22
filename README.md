@@ -17,8 +17,8 @@ Git ignores the local environment, source media, processed data, and generated o
 
 ## Label
 - 0 — neutral: Calm, matter-of-fact, low vocal tension.
-- 1 — tense: Defensive, frustrated, strained pitch or clipped articulation.
-- 2 — escalated: Shouting, crying, or acute emotional breakdown.
+- 1 — tense: Defensive, shouting, frustrated, strained pitch or clipped articulation.
+- 2 — escalated: Crying, or acute emotional breakdown.
 - -1 — discard: Overlapping crosstalk, footsteps/ambient noise, or clipped words too short to judge
 ## Python setup on Windows
 
