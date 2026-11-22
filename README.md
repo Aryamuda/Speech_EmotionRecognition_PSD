@@ -16,10 +16,10 @@ The project classifies short speech segments and compares the predictions with l
 Git ignores the local environment, source media, processed data, and generated outputs. Share source media separately when setting up another machine.
 
 ## Label
-1: Neutral 
-2: Tense
-3: Escalated
-
+- 0 — neutral: Calm, matter-of-fact, low vocal tension.
+- 1 — tense: Defensive, frustrated, strained pitch or clipped articulation.
+- 2 — escalated: Shouting, crying, or acute emotional breakdown.
+- -1 — discard: Overlapping crosstalk, footsteps/ambient noise, or clipped words too short to judge
 ## Python setup on Windows
 
 From the project root, use the existing environment directly.
