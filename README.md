@@ -15,6 +15,11 @@ The project classifies short speech segments and compares the predictions with l
 
 Git ignores the local environment, source media, processed data, and generated outputs. Share source media separately when setting up another machine.
 
+## Label
+1: Neutral 
+2: Tense
+3: Escalated
+
 ## Python setup on Windows
 
 From the project root, use the existing environment directly.
