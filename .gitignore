@@ -3,7 +3,8 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 
-/data/raw/
+/data/raw/Argument_Audio/*
+/data/raw/RAVDESS/*
 .python-version
 outputs/huggingface
 outputs/uv-cache
