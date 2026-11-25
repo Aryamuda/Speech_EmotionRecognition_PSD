@@ -1,0 +1,68 @@
+{
+  "label_order": [
+    "neutral",
+    "sad",
+    "angry"
+  ],
+  "split_counts": {
+    "train": {
+      "neutral": 64,
+      "sad": 128,
+      "angry": 128
+    },
+    "validation": {
+      "neutral": 16,
+      "sad": 32,
+      "angry": 32
+    },
+    "test": {
+      "neutral": 16,
+      "sad": 32,
+      "angry": 32
+    }
+  },
+  "validation": {
+    "majority": {
+      "accuracy": 0.4,
+      "macro_f1": 0.19047619047619047,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          16
+        ],
+        [
+          0,
+          0,
+          32
+        ],
+        [
+          0,
+          0,
+          32
+        ]
+      ]
+    },
+    "pitch_energy": {
+      "accuracy": 0.6375,
+      "macro_f1": 0.6275227460711331,
+      "confusion_matrix": [
+        [
+          9,
+          3,
+          4
+        ],
+        [
+          5,
+          20,
+          7
+        ],
+        [
+          1,
+          9,
+          22
+        ]
+      ]
+    }
+  }
+}

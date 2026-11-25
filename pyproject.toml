@@ -1,0 +1,15 @@
+[project]
+name = "speech-emotion-recognition"
+version = "0.1.0"
+description = "Speech emotion recognition and scene analysis"
+requires-python = "==3.12.*"
+dependencies = [
+    "av",
+    "matplotlib",
+    "numpy",
+    "scikit-learn",
+    "scipy",
+    "soundfile",
+    "torch>=2.6",
+    "transformers",
+]
