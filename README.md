@@ -5,7 +5,7 @@ The project classifies short speech segments and compares the predictions with l
 ## Project folders
 
 - **`data/raw/`** holds the source files used by the team.
-  - **`data/raw/RAVDESS/`** contains 1,440 labeled speech WAV files in `Actor_01` through `Actor_24`. Read these 24 folders and keep each actor in a single training, validation, or test split. The nested `audio_speech_actors_01-24/` folder is a duplicate, so exclude it from dataset scans.
+  - **`data/raw/RAVDESS/`** contains 1,440 labeled speech WAV files in 24 actor folders. Odd-numbered actor folders are under `male/` and even-numbered actor folders are under `female/`. Keep each actor in a single training, validation, or test split.
   - **`data/raw/Argument_Audio/`** contains the trimmed scene MP4, which spans 1:26:50 to 1:37:01 in the source video. Use timestamps relative to the trimmed clip when marking segments. `00:00` in the clip is 1:26:50 in the source.
 - **`data/annotations/`** is for shared dataset splits, scene timestamps, speaker turns, and listener labels. Use the same segment ID in annotations, feature tables, and predictions.
 - **`data/processed/`** is for generated WAV segments and feature tables. Regenerate these files from the source audio and annotations when preprocessing changes.
@@ -70,6 +70,14 @@ uv run --locked python -m src.preprocess_scene
 ```
 
 The existing clips are mono at 16 kHz. Preprocessing removes each waveform's DC offset and applies a fixed −1 dB gain to every clip. It writes 16-bit PCM WAVs with the same filenames and sample counts to `data/processed/raw_clips/`, so the audio lines up with the existing segment timestamps. `manifest.csv` in that directory records the source and output paths, peak and RMS levels, source full-scale samples, and clips shorter than one second. The manifest includes every source clip.
+
+### Preprocess the team’s argument cuts
+
+```powershell
+uv run --locked python -m src.preprocess_scene --input-dir data/raw/raw_clips --output-dir data/processed/argument_clips
+```
+
+The script averages the stereo channels, resamples to 16 kHz, removes DC offset, and applies a fixed −1 dB gain. It writes mono 16-bit PCM WAVs with the original track names. The manifest uses track numbers as segment IDs. These IDs come from the new cuts and need their own label mapping for training.
 
 ## WavLM Large on the preprocessed scene clips
 

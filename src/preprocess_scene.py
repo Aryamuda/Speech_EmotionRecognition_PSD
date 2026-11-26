@@ -3,10 +3,13 @@
 import argparse
 import csv
 from pathlib import Path
+from math import gcd
+import re
 from uuid import uuid4
 
 import numpy as np
 import soundfile as sf
+from scipy.signal import resample_poly
 
 from .audio_features import SAMPLE_RATE
 
@@ -20,27 +23,31 @@ def dbfs(amplitude: float) -> float:
     return round(float(20 * np.log10(max(amplitude, 1e-6))), 3)
 
 
-def prepare_clip(source: Path, destination: Path) -> tuple[np.ndarray, dict]:
+def prepare_clip(source: Path, destination: Path, segment_id: int) -> tuple[np.ndarray, dict]:
     original, sample_rate = sf.read(source, dtype="float64")
-    if sample_rate != SAMPLE_RATE or original.ndim != 1 or not original.size:
-        raise ValueError(f"Expected a nonempty mono {SAMPLE_RATE} Hz clip at {source}")
+    if not original.size:
+        raise ValueError(f"Empty audio clip at {source}")
     if not np.isfinite(original).all():
         raise ValueError(f"Non-finite audio samples in {source}")
 
+    mono = original.mean(axis=1) if original.ndim == 2 else original
+    if sample_rate != SAMPLE_RATE:
+        divisor = gcd(sample_rate, SAMPLE_RATE)
+        mono = resample_poly(mono, SAMPLE_RATE // divisor, sample_rate // divisor)
     # Use the same fixed gain for every clip to preserve relative loudness.
-    processed = (original - original.mean()) * 10 ** (GAIN_DB / 20)
+    processed = (mono - mono.mean()) * 10 ** (GAIN_DB / 20)
     quantized = np.rint(processed * PCM_SCALE)
     if quantized.min() < -PCM_SCALE or quantized.max() >= PCM_SCALE:
         raise ValueError(f"The processed waveform exceeds the PCM16 range in {source}")
     pcm = quantized.astype(np.int16)
     processed = pcm / PCM_SCALE
-    duration = len(original) / SAMPLE_RATE
+    duration = len(original) / sample_rate
     return pcm, {
-        "segment_id": int(source.stem.removeprefix("clip_")),
+        "segment_id": segment_id,
         "source_path": source.as_posix(),
         "processed_path": destination.as_posix(),
         "sample_rate_hz": SAMPLE_RATE,
-        "sample_count": len(original),
+        "sample_count": len(pcm),
         "duration_seconds": f"{duration:.6f}",
         "gain_db": GAIN_DB,
         "source_peak_dbfs": dbfs(np.abs(original).max()),
@@ -59,16 +66,23 @@ def prepare_clip(source: Path, destination: Path) -> tuple[np.ndarray, dict]:
 def preprocess(input_dir: Path, output_dir: Path) -> None:
     if input_dir.resolve() == output_dir.resolve():
         raise ValueError("Choose an output directory different from the raw clip directory")
-    sources = sorted(input_dir.glob("clip_*.wav"))
+    numbered_wav = re.compile(r"(?:clip_|PSD - Track )(\d+)\.wav", re.IGNORECASE)
+    sources = []
+    for source in input_dir.iterdir():
+        match = numbered_wav.fullmatch(source.name)
+        if source.is_file() and match:
+            sources.append((int(match[1]), source))
     if not sources:
         raise ValueError(f"No numbered WAV clips found in {input_dir}")
-    prepared = [prepare_clip(source, output_dir / source.name) for source in sources]
-    prepared.sort(key=lambda item: item[1]["segment_id"])
-    if len({row["segment_id"] for _, row in prepared}) != len(prepared):
+    if len({segment_id for segment_id, _ in sources}) != len(sources):
         raise ValueError("Each source clip must have a unique segment ID")
-    stale = {path.name for path in output_dir.glob("clip_*.wav")} - {path.name for path in sources}
+    stale = {path.name for path in output_dir.glob("*.wav")} - {path.name for _, path in sources}
     if stale:
         raise ValueError(f"Unexpected numbered clips in {output_dir}: {', '.join(sorted(stale))}")
+    prepared = [
+        prepare_clip(source, output_dir / source.name, segment_id)
+        for segment_id, source in sorted(sources)
+    ]
 
     output_dir.mkdir(parents=True, exist_ok=True)
     manifest = output_dir / "manifest.csv"
