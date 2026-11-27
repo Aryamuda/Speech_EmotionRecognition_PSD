@@ -1,0 +1,75 @@
+{
+  "encoder": {
+    "checkpoint": "microsoft/wavlm-large",
+    "revision": "c1423ed94bb01d80a3f5ce5bc39f6026a0f4828c",
+    "pooling": "last_hidden_state_mean_std",
+    "sample_rate": 16000,
+    "embedding_size": 2048
+  },
+  "label_order": [
+    "neutral",
+    "tense",
+    "escalated"
+  ],
+  "split_counts": {
+    "train": {
+      "neutral": 55,
+      "tense": 30,
+      "escalated": 3
+    },
+    "validation": {
+      "neutral": 4,
+      "tense": 15,
+      "escalated": 5
+    },
+    "test": {
+      "neutral": 2,
+      "tense": 4,
+      "escalated": 13
+    }
+  },
+  "validation": {
+    "majority": {
+      "accuracy": 0.16666666666666666,
+      "macro_f1": 0.09523809523809523,
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0
+        ]
+      ]
+    },
+    "wavlm_large": {
+      "accuracy": 0.5,
+      "macro_f1": 0.3682539682539683,
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          7,
+          8,
+          0
+        ],
+        [
+          0,
+          5,
+          0
+        ]
+      ]
+    }
+  }
+}

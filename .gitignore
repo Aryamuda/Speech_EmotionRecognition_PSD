@@ -1,10 +1,14 @@
-.venv/
+# Local Python environment and caches
+/.venv/
+/.python-version
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 
-/data/raw/Argument_Audio/*
-/data/raw/RAVDESS/*
-.python-version
-outputs/huggingface
-outputs/uv-cache
+# Source media shared separately
+/data/raw/
+
+# Local caches alongside tracked baseline results
+/outputs/huggingface/
+/outputs/uv-cache/
+/outputs/baseline/wavlm_scene/embedding_cache/

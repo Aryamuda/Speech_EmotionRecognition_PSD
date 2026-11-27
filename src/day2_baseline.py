@@ -34,8 +34,12 @@ def ravdess_examples(root: Path) -> list[dict]:
     rows = []
     for actor, split in sorted(splits.items()):
         folder = root / f"Actor_{actor:02d}"
+        gender = "male" if actor % 2 else "female"
+        grouped_folder = root / gender / folder.name
+        if grouped_folder.is_dir():
+            folder = grouped_folder
         if not folder.is_dir():
-            raise ValueError(f"Missing RAVDESS actor directory {folder}")
+            raise ValueError(f"Missing RAVDESS actor directory {grouped_folder} or {folder}")
         for path in sorted(folder.glob("*.wav")):
             modality, channel, emotion, _, _, _, actor_id = path.stem.split("-")
             if int(actor_id) != actor:
