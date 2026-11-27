@@ -1,15 +1,27 @@
 [project]
-name = "speech-emotion-recognition"
+name = "ser-similarity"
 version = "0.1.0"
-description = "Speech emotion recognition and scene analysis"
-requires-python = "==3.12.*"
+description = "Speech Emotion Recognition using Literature-Grounded Acoustic Feature Similarity Matching"
+requires-python = ">=3.12,<3.13"
 dependencies = [
-    "av",
-    "matplotlib",
-    "numpy",
-    "scikit-learn",
-    "scipy",
-    "soundfile",
-    "torch>=2.6",
-    "transformers",
+    "joblib>=1.4.2",
+    "librosa>=0.10.2.post1",
+    "matplotlib>=3.9.2",
+    "numpy>=2.0.0,<2.2.0",
+    "pandas>=2.2.2",
+    "pyarrow>=17.0.0",
+    "scikit-learn>=1.5.2",
+    "scipy>=1.14.1",
+    "seaborn>=0.13.2",
+    "soundfile>=0.12.1",
+    "tabulate>=0.9.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.3",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
