@@ -1,0 +1,82 @@
+{
+  "folds": 3,
+  "split_manifest_sha256": "5ceb5ac35dd285e8a7a59db8634262e23a2e17cfe4bad9b895b2f9134e03eb8f",
+  "models": {
+    "majority": {
+      "selected": "audio_only",
+      "development": {
+        "audio_only": {
+          "accuracy": 0.6386554621848739,
+          "macro_f1": 0.25982905982905985,
+          "per_class_recall": {
+            "neutral": 1.0,
+            "tense": 0.0,
+            "escalated": 0.0
+          },
+          "confusion_matrix": [
+            [
+              76,
+              0,
+              0
+            ],
+            [
+              39,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0
+            ]
+          ],
+          "escalated_as_tense": 0,
+          "escalated_identified": 0,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        }
+      }
+    },
+    "pitch_energy_logistic": {
+      "selected": "audio_only",
+      "development": {
+        "audio_only": {
+          "accuracy": 0.6386554621848739,
+          "macro_f1": 0.4856790208902885,
+          "per_class_recall": {
+            "neutral": 0.7368421052631579,
+            "tense": 0.46153846153846156,
+            "escalated": 0.5
+          },
+          "confusion_matrix": [
+            [
+              56,
+              15,
+              5
+            ],
+            [
+              10,
+              18,
+              11
+            ],
+            [
+              0,
+              2,
+              2
+            ]
+          ],
+          "escalated_as_tense": 2,
+          "escalated_identified": 2,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        }
+      }
+    }
+  }
+}

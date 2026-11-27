@@ -1,0 +1,148 @@
+{
+  "folds": 3,
+  "split_manifest_sha256": "5ceb5ac35dd285e8a7a59db8634262e23a2e17cfe4bad9b895b2f9134e03eb8f",
+  "models": {
+    "pitch_energy_logistic": {
+      "selected": "ravdess_neighbors",
+      "development": {
+        "audio_only": {
+          "accuracy": 0.6386554621848739,
+          "macro_f1": 0.4856790208902885,
+          "per_class_recall": {
+            "neutral": 0.7368421052631579,
+            "tense": 0.46153846153846156,
+            "escalated": 0.5
+          },
+          "confusion_matrix": [
+            [
+              56,
+              15,
+              5
+            ],
+            [
+              10,
+              18,
+              11
+            ],
+            [
+              0,
+              2,
+              2
+            ]
+          ],
+          "escalated_as_tense": 2,
+          "escalated_identified": 2,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        },
+        "ravdess_neighbors": {
+          "accuracy": 0.6638655462184874,
+          "macro_f1": 0.49011164274322166,
+          "per_class_recall": {
+            "neutral": 0.8157894736842105,
+            "tense": 0.38461538461538464,
+            "escalated": 0.5
+          },
+          "confusion_matrix": [
+            [
+              62,
+              10,
+              4
+            ],
+            [
+              14,
+              15,
+              10
+            ],
+            [
+              0,
+              2,
+              2
+            ]
+          ],
+          "escalated_as_tense": 2,
+          "escalated_identified": 2,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        }
+      }
+    },
+    "wavlm_logistic": {
+      "selected": "ravdess_neighbors",
+      "development": {
+        "audio_only": {
+          "accuracy": 0.6218487394957983,
+          "macro_f1": 0.36815210932857995,
+          "per_class_recall": {
+            "neutral": 0.8157894736842105,
+            "tense": 0.3076923076923077,
+            "escalated": 0.0
+          },
+          "confusion_matrix": [
+            [
+              62,
+              14,
+              0
+            ],
+            [
+              26,
+              12,
+              1
+            ],
+            [
+              1,
+              3,
+              0
+            ]
+          ],
+          "escalated_as_tense": 3,
+          "escalated_identified": 0,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        },
+        "ravdess_neighbors": {
+          "accuracy": 0.6302521008403361,
+          "macro_f1": 0.37241503326739794,
+          "per_class_recall": {
+            "neutral": 0.8289473684210527,
+            "tense": 0.3076923076923077,
+            "escalated": 0.0
+          },
+          "confusion_matrix": [
+            [
+              63,
+              13,
+              0
+            ],
+            [
+              26,
+              12,
+              1
+            ],
+            [
+              1,
+              3,
+              0
+            ]
+          ],
+          "escalated_as_tense": 3,
+          "escalated_identified": 0,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        }
+      }
+    }
+  }
+}

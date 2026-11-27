@@ -1,19 +1,19 @@
 # Scene emotion recognition experiment plan
 
-Work through the four stages in order. The current scene inventory has 148 tracks with paths, timestamps, and speakers. Emotion labels and exchange assignments are pending. [Project overview](README.md) · [Roadmap](todo.md)
+All four stages are complete for the 148-track scene dataset. Pitch/energy logistic regression with RAVDESS neighbors led the chronological holdout with **0.764 macro-F1** and recognized **13 of 16 escalated clips**. [Project overview](README.md) · [Experiment record](todo.md) · [Final report](outputs/argument_experiments/final.json)
 
 ## 1. Prepare and freeze the scene dataset
 
 - [x] Prepare the 148-cut manifest and listener sheet with track IDs, processed paths, speakers, and MP4-relative timestamps. [Manifest](data/processed/argument_clips/manifest.csv) · [Listener sheet](labels.csv)
-- [ ] Label the new cuts `neutral`, `tense`, `escalated`, or `discard`. Exclude discarded cuts from fitting and scoring.
-- [ ] Verify scene order by timestamp and group neighboring cuts from the same dialogue exchange. Reserve the final whole exchanges nearest 20% of eligible clips for testing and use the earlier approximately 80% for development.
-- [ ] Record the track ID, processed path, exchange, label, and split in a shared table. Freeze the eligible clips and assignments before comparing models.
-- [ ] Check class counts in development and test. Use three exchange-grouped development folds if every training fold contains all three scene classes. Otherwise try two folds. If two are infeasible, use fixed settings and report the coverage limitation. The legacy training set had three escalated clips. [Legacy metrics](outputs/baseline/scene/metrics.json)
-- [ ] Adapt the scene runners to read the shared exchange and split assignments and the nested `PSD-Track<number>.wav` paths.
+- [x] Label the new cuts `neutral`, `tense`, `escalated`, or `discard`. Exclude discarded cuts from fitting and scoring.
+- [x] Sort by source timestamp and group clips using gaps of at least two seconds between annotated intervals. Reserve the last 29 clips for testing and use the earlier 119 for development. [Frozen split](data/annotations/argument_split.csv)
+- [x] Record the track ID, processed path, exchange, label, and split in a shared table. Freeze the eligible clips and assignments before comparing models.
+- [x] Verify that each of the three grouped development folds leaves all three classes in training. Development contains 76 neutral, 39 tense, and 4 escalated clips. The test passage contains 7 neutral, 6 tense, and 16 escalated clips.
+- [x] Adapt the scene runners to read the shared exchange and split assignments and the nested `PSD-Track<number>.wav` paths.
 
 ## 2. Compare features and classifiers on development
 
-Use the same eligible cuts and exchange folds for every scene run. Start with each clip's own features and run the comparisons in this order.
+Completed all five comparisons on the same grouped development folds. On audio-only features, eGeMAPS logistic regression led at 0.606 macro-F1, followed by eGeMAPS RBF-SVM at 0.500 and pitch/energy logistic regression at 0.486. [Development results](todo.md#development-results)
 
 | Order | Run | Comparison |
 | --- | --- | --- |
@@ -26,10 +26,10 @@ Use class-balanced classifiers, median imputation for missing acoustic measureme
 
 ## 3. Test RAVDESS neighbor features
 
-Repeat the three logistic regression scene runs with neighbor features. Within each representation, standardize features using the 320 RAVDESS training clips as the reference. Find the five closest RAVDESS training clips by Euclidean distance on audio features, then append their fractions labeled `neutral`, `sad`, and `angry`. Compare each augmented run to its audio-only version on the same development folds using pooled macro-F1.
+Repeated all three logistic regression runs with neighbor features. For each representation, the runner standardized features on the 320 RAVDESS training clips, found the five closest clips by Euclidean distance, and appended their fractions labeled `neutral`, `sad`, and `angry`. Pooled development macro-F1 rose to 0.490 for pitch/energy, 0.611 for eGeMAPS, and 0.372 for WavLM. [Transfer results](todo.md#development-results)
 
 ## 4. Lock and evaluate the final systems
 
-- [ ] Lock majority, pitch/energy + logistic regression, and frozen WavLM Large + logistic regression as the headline systems. Include RAVDESS neighbor features for a learned system only if they improve pooled development macro-F1. Use the audio-only version for ties or when grouped validation is infeasible. Report eGeMAPS and SVM as supporting experiments.
-- [ ] Refit the locked configurations on all development exchanges and evaluate once on the held-out exchanges.
-- [ ] Report test macro-F1, per-class recall, class counts, and a confusion matrix. Show how many escalated clips each system identified and how many it predicted as tense.
+- [x] Lock majority, pitch/energy + logistic regression, and frozen WavLM Large + logistic regression as the headline systems. Both learned systems selected RAVDESS neighbor features by pooled development macro-F1. eGeMAPS and SVM were evaluated on development.
+- [x] Refit the locked configurations on all development groups and evaluate once on the held-out groups.
+- [x] Report test macro-F1, per-class recall, class counts, confusion matrices, and escalation errors. [Final scores](outputs/argument_experiments/final.json) · [Per-clip predictions](outputs/argument_experiments/final_predictions.csv)

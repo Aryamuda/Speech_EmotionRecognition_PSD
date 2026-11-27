@@ -6,9 +6,9 @@ Proyek ini membandingkan beberapa model klasifikasi emosi ucapan pada satu adega
 
 Dataset adegan ini berisi 148 potongan audio baru. Berkas WAV mentah ada di `data/raw/raw_clips/`, sementara versi WAV mono 16 kHz tersedia di `data/processed/argument_clips/`. Kedua direktori memakai subfolder `Samuel`, `Sandra`, dan `Both`, dengan nama berkas tanpa spasi seperti `PSD-Track125.wav`. Manifest mencatat lokasi berkas mentah dan berkas hasil pemrosesan untuk setiap `segment_id`. [Manifest hasil pemrosesan](data/processed/argument_clips/manifest.csv)
 
-Lembar pelabelan sudah mencantumkan lokasi berkas hasil pemrosesan, pembicara, serta waktu mulai dan selesai setiap klip yang dihitung dari awal MP4. Cuplikan MP4 di `data/raw/Argument_Audio/` mencakup bagian film pada 1:26:50–1:37:01. Nomor klip bisa berbeda dari urutan kemunculannya di adegan. Jika satu klip tersusun dari beberapa potongan, rentang waktunya dihitung dari awal potongan pertama hingga akhir potongan terakhir yang cocok. Rentang waktu klip 6 berakhir sebelum bagian tambahan yang panjang di ujung audio. Bagian tambahan itu masih ada di berkas WAV. [Lembar pelabelan](labels.csv)
+Lembar pelabelan sudah mencantumkan lokasi berkas hasil pemrosesan, pembicara, serta waktu mulai dan selesai setiap klip yang dihitung dari awal MP4. Cuplikan MP4 di `data/raw/Argument_Audio/` mencakup bagian film pada 1:26:50–1:37:01. Nomor klip bisa berbeda dari urutan kemunculannya di adegan. Jika satu klip tersusun dari beberapa potongan, rentang waktunya dihitung dari awal potongan pertama hingga akhir potongan terakhir yang cocok. Klip 6 sudah dipotong menjadi 2,906 detik dan dikonversi ke mono 16 kHz. Manifest mencatat WAV sumber hasil koreksi di subfolder `corrected`. [Lembar pelabelan](labels.csv)
 
-**Langkah berikutnya** adalah mengisi label emosi, memeriksa urutan klip dan rangkaian dialog, lalu menetapkan pembagian data pengembangan dan pengujian berdasarkan rangkaian dialog. Setelah pembagian ditetapkan, data dapat digunakan untuk melatih model dasar kelas mayoritas dan model dasar dengan enam fitur nada dan energi.
+Pelabelan 148 klip sudah selesai. Data pengembangan berisi 119 klip dalam tiga lipatan validasi, sedangkan 29 klip dari bagian akhir adegan disimpan untuk pengujian. Jeda minimal dua detik antar-rentang anotasi menandai batas kelompok dialog. [Pembagian data](data/annotations/argument_split.csv)
 
 | `label_id` | `label` | Kriteria pelabelan dari audio |
 | --- | --- | --- |
@@ -16,6 +16,18 @@ Lembar pelabelan sudah mencantumkan lokasi berkas hasil pemrosesan, pembicara, s
 | 1 | `tense` | Tuturan terdengar defensif, frustrasi, tegang, pendek-pendek, atau berupa teriakan |
 | 2 | `escalated` | Tangisan atau luapan emosi yang sangat kuat hingga pembicara kehilangan kendali |
 | -1 | `discard` | Suara yang saling tumpang tindih, gangguan suara, atau potongan tuturan yang membuat emosi sulit dinilai dengan andal |
+
+## Hasil pada 148 potongan terbaru
+
+Regresi logistik dengan fitur nada dan energi serta fitur tetangga RAVDESS memperoleh **macro-F1 tertinggi, 0,764**, pada 29 klip dari bagian akhir adegan. Model ini mengenali 13 dari 16 klip `escalated` dan memprediksi tiga sisanya sebagai `tense`.
+
+| Model | Macro-F1 uji | Akurasi uji | Klip `escalated` dikenali |
+| --- | ---: | ---: | ---: |
+| Kelas mayoritas | 0,130 | 24,1% | 0/16 |
+| Nada dan energi + regresi logistik + tetangga RAVDESS | **0,764** | **79,3%** | **13/16** |
+| WavLM Large beku + regresi logistik + tetangga RAVDESS | 0,381 | 37,9% | 0/16 |
+
+Pada tiga lipatan pengembangan, eGeMAPS dengan regresi logistik dan fitur tetangga RAVDESS mencapai macro-F1 tertinggi, **0,611**. Penambahan fitur tetangga meningkatkan macro-F1 ketiga model regresi logistik sekitar 0,004–0,005. Data pengembangan hanya berisi empat klip `escalated`, sedangkan bagian akhir adegan berisi 16. Hasil uji menggambarkan kinerja pada bagian akhir adegan ini. [Laporan uji](outputs/argument_experiments/final.json) · [Prediksi per klip](outputs/argument_experiments/final_predictions.csv) · [Hasil pengembangan](todo.md#development-results)
 
 ## Persiapan
 
@@ -31,5 +43,5 @@ Berkas media sumber dan cache model lokal dibagikan secara terpisah. Skrip yang 
 ## Skrip dan hasil yang tersedia
 
 - Skrip analisis nada dan energi menghitung enam fitur dari bingkai audio berdurasi 40 ms yang diambil setiap 10 ms. Fitur nada mencakup median F0, simpangan baku F0, dan proporsi bingkai bersuara (*voiced frames*). Fitur energi mencakup rata-rata, simpangan baku, dan persentil ke-95 dari nilai RMS tiap bingkai dalam dBFS. Tolok ukur RAVDESS menggunakan label `neutral`, `sad`, dan `angry`. Data pelatihan, validasi, dan pengujian masing-masing mencakup 16, 4, dan 4 aktor, dengan 320, 80, dan 80 klip yang memenuhi kriteria. [Metrik model dasar RAVDESS](outputs/baseline/ravdess/metrics.json)
-- Hasil eksperimen adegan yang tersedia, baik untuk model nada dan energi maupun WavLM Large dengan bobot yang dibekukan, menggunakan potongan lama dan `labels_dzikra.csv`. WavLM menggabungkan rata-rata dan simpangan baku keluaran lapisan terakhir menjadi vektor (*embedding*) berisi 2.048 nilai. Data pelatihan lama untuk adegan tersebut berisi tiga klip berlabel `escalated`. [Metrik nada dan energi](outputs/baseline/scene/metrics.json) · [Metrik WavLM](outputs/baseline/wavlm_scene/metrics.json)
-- Skrip eksperimen adegan saat ini masih mengandalkan pembagian data lama berdasarkan `block_id`. Skrip prapemrosesan, penentuan waktu klip, dan pembuatan templat juga perlu disesuaikan dengan susunan subfolder, nama berkas, dan format lembar pelabelan terbaru. Pelatihan dan evaluasi pada potongan baru belum dilakukan. [Skrip model dasar](src/day2_baseline.py) · [Skrip WavLM](src/wavlm_scene.py) · [Skrip prapemrosesan](src/preprocess_scene.py)
+- WavLM menggabungkan rata-rata dan simpangan baku keluaran lapisan terakhir menjadi vektor (*embedding*) berisi 2.048 nilai. Arsip eksperimen awal menggunakan potongan lama dan `labels_dzikra.csv`. [Metrik nada dan energi terdahulu](outputs/baseline/scene/metrics.json) · [Metrik WavLM terdahulu](outputs/baseline/wavlm_scene/metrics.json)
+- Perbandingan potongan terbaru dijalankan dengan `src.argument_experiments`. Lihat perintah di [todo.md](todo.md).

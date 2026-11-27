@@ -1,0 +1,285 @@
+{
+  "folds": 3,
+  "split_manifest_sha256": "5ceb5ac35dd285e8a7a59db8634262e23a2e17cfe4bad9b895b2f9134e03eb8f",
+  "models": {
+    "majority": {
+      "selected": "audio_only",
+      "development": {
+        "audio_only": {
+          "accuracy": 0.6386554621848739,
+          "macro_f1": 0.25982905982905985,
+          "per_class_recall": {
+            "neutral": 1.0,
+            "tense": 0.0,
+            "escalated": 0.0
+          },
+          "confusion_matrix": [
+            [
+              76,
+              0,
+              0
+            ],
+            [
+              39,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0
+            ]
+          ],
+          "escalated_as_tense": 0,
+          "escalated_identified": 0,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.2413793103448276,
+        "macro_f1": 0.12962962962962962,
+        "per_class_recall": {
+          "neutral": 1.0,
+          "tense": 0.0,
+          "escalated": 0.0
+        },
+        "confusion_matrix": [
+          [
+            7,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0
+          ]
+        ],
+        "escalated_as_tense": 0,
+        "escalated_identified": 0,
+        "class_counts": {
+          "neutral": 7,
+          "tense": 6,
+          "escalated": 16
+        }
+      }
+    },
+    "pitch_energy_logistic": {
+      "selected": "ravdess_neighbors",
+      "development": {
+        "audio_only": {
+          "accuracy": 0.6386554621848739,
+          "macro_f1": 0.4856790208902885,
+          "per_class_recall": {
+            "neutral": 0.7368421052631579,
+            "tense": 0.46153846153846156,
+            "escalated": 0.5
+          },
+          "confusion_matrix": [
+            [
+              56,
+              15,
+              5
+            ],
+            [
+              10,
+              18,
+              11
+            ],
+            [
+              0,
+              2,
+              2
+            ]
+          ],
+          "escalated_as_tense": 2,
+          "escalated_identified": 2,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        },
+        "ravdess_neighbors": {
+          "accuracy": 0.6638655462184874,
+          "macro_f1": 0.49011164274322166,
+          "per_class_recall": {
+            "neutral": 0.8157894736842105,
+            "tense": 0.38461538461538464,
+            "escalated": 0.5
+          },
+          "confusion_matrix": [
+            [
+              62,
+              10,
+              4
+            ],
+            [
+              14,
+              15,
+              10
+            ],
+            [
+              0,
+              2,
+              2
+            ]
+          ],
+          "escalated_as_tense": 2,
+          "escalated_identified": 2,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.7931034482758621,
+        "macro_f1": 0.7635941644562334,
+        "per_class_recall": {
+          "neutral": 0.7142857142857143,
+          "tense": 0.8333333333333334,
+          "escalated": 0.8125
+        },
+        "confusion_matrix": [
+          [
+            5,
+            2,
+            0
+          ],
+          [
+            1,
+            5,
+            0
+          ],
+          [
+            0,
+            3,
+            13
+          ]
+        ],
+        "escalated_as_tense": 3,
+        "escalated_identified": 13,
+        "class_counts": {
+          "neutral": 7,
+          "tense": 6,
+          "escalated": 16
+        }
+      }
+    },
+    "wavlm_logistic": {
+      "selected": "ravdess_neighbors",
+      "development": {
+        "audio_only": {
+          "accuracy": 0.6218487394957983,
+          "macro_f1": 0.36815210932857995,
+          "per_class_recall": {
+            "neutral": 0.8157894736842105,
+            "tense": 0.3076923076923077,
+            "escalated": 0.0
+          },
+          "confusion_matrix": [
+            [
+              62,
+              14,
+              0
+            ],
+            [
+              26,
+              12,
+              1
+            ],
+            [
+              1,
+              3,
+              0
+            ]
+          ],
+          "escalated_as_tense": 3,
+          "escalated_identified": 0,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        },
+        "ravdess_neighbors": {
+          "accuracy": 0.6302521008403361,
+          "macro_f1": 0.37241503326739794,
+          "per_class_recall": {
+            "neutral": 0.8289473684210527,
+            "tense": 0.3076923076923077,
+            "escalated": 0.0
+          },
+          "confusion_matrix": [
+            [
+              63,
+              13,
+              0
+            ],
+            [
+              26,
+              12,
+              1
+            ],
+            [
+              1,
+              3,
+              0
+            ]
+          ],
+          "escalated_as_tense": 3,
+          "escalated_identified": 0,
+          "class_counts": {
+            "neutral": 76,
+            "tense": 39,
+            "escalated": 4
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.3793103448275862,
+        "macro_f1": 0.3811764705882353,
+        "per_class_recall": {
+          "neutral": 1.0,
+          "tense": 0.6666666666666666,
+          "escalated": 0.0
+        },
+        "confusion_matrix": [
+          [
+            7,
+            0,
+            0
+          ],
+          [
+            2,
+            4,
+            0
+          ],
+          [
+            1,
+            15,
+            0
+          ]
+        ],
+        "escalated_as_tense": 15,
+        "escalated_identified": 0,
+        "class_counts": {
+          "neutral": 7,
+          "tense": 6,
+          "escalated": 16
+        }
+      }
+    }
+  }
+}
