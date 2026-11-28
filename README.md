@@ -1,49 +1,47 @@
-# Speech Emotion Recognition Berbasis Audio Processing
+# Pengenalan Emosi Ucapan melalui Pengolahan Audio
 
-This project compares speech emotion classifiers on a scene from *Anatomy of a Fall* and uses RAVDESS as a separate benchmark and a source of neighbor features. See [todo.md](todo.md) for the experiment sequence and [plan.md](plan.md) for the implementation checklist.
+Proyek ini membandingkan beberapa model klasifikasi emosi ucapan pada satu adegan film *Anatomy of a Fall*. RAVDESS digunakan sebagai tolok ukur terpisah sekaligus sumber fitur tetangga. Urutan eksperimen ada di [todo.md](todo.md), sedangkan daftar langkah implementasi ada di [plan.md](plan.md).
 
-## Current scene dataset
+## Dataset adegan terbaru
 
-The scene has 148 new cuts. The raw WAVs are in `data/raw/raw_clips/`, with matching 16 kHz mono WAVs in `data/processed/argument_clips/`. Both trees use the `Samuel`, `Sandra`, and `Both` folders and space-free names such as `PSD-Track125.wav`. The processed manifest maps each `segment_id` to its raw and processed paths. [Processed manifest](data/processed/argument_clips/manifest.csv)
+Dataset adegan ini berisi 148 potongan audio baru. Berkas WAV mentah ada di `data/raw/raw_clips/`, sementara versi WAV mono 16 kHz tersedia di `data/processed/argument_clips/`. Kedua direktori memakai subfolder `Samuel`, `Sandra`, dan `Both`, dengan nama berkas tanpa spasi seperti `PSD-Track125.wav`. Manifest mencatat lokasi berkas mentah dan berkas hasil pemrosesan untuk setiap `segment_id`. [Manifest hasil pemrosesan](data/processed/argument_clips/manifest.csv)
 
-The listener sheet already has a processed path, speaker, and MP4-relative start and end times for every track. The trimmed MP4 in `data/raw/Argument_Audio/` covers 1:26:50–1:37:01 in the film. Track numbers can differ from scene order. For tracks assembled from several cuts, the timestamps span the first through last matched audio. Track 6's timestamps exclude its long trailing padding, which is still present in the WAV. [Listener sheet](labels.csv)
+Lembar pelabelan sudah mencantumkan lokasi berkas hasil pemrosesan, pembicara, serta waktu mulai dan selesai setiap klip yang dihitung dari awal MP4. Cuplikan MP4 di `data/raw/Argument_Audio/` mencakup bagian film pada 1:26:50–1:37:01. Nomor klip bisa berbeda dari urutan kemunculannya di adegan. Jika satu klip tersusun dari beberapa potongan, rentang waktunya dihitung dari awal potongan pertama hingga akhir potongan terakhir yang cocok. Klip 6 sudah dipotong menjadi 2,906 detik dan dikonversi ke mono 16 kHz. Manifest mencatat WAV sumber hasil koreksi di subfolder `corrected`. [Lembar pelabelan](labels.csv)
 
-The legacy `labels_dzikra.csv` maps `label_id` 0/1/2 to neutral/tense/escalated and `block_id` groups to train/validation/test. Its `raw_clips/clip_####.wav` audio is used by the legacy experiments. The separate 148 `PSD-Track*.wav` cuts use `labels.csv` and are not part of this comparison.
+Pelabelan 148 klip sudah selesai. Data pengembangan berisi 119 klip dalam tiga lipatan validasi, sedangkan 29 klip dari bagian akhir adegan disimpan untuk pengujian. Jeda minimal dua detik antar-rentang anotasi menandai batas kelompok dialog. [Pembagian data](data/annotations/argument_split.csv)
 
-| `label_id` | `label` | Listening criteria |
+| `label_id` | `label` | Kriteria pelabelan dari audio |
 | --- | --- | --- |
-| 0 | `neutral` | Calm, matter-of-fact delivery with low vocal tension |
-| 1 | `tense` | Defensive, frustrated, strained, clipped, or shouting delivery |
-| 2 | `escalated` | Crying or acute emotional breakdown |
-| -1 | `discard` | Crosstalk, noise, or fragments that make emotion unreliable to judge |
+| 0 | `neutral` | Tuturan tenang dan lugas, dengan sedikit ketegangan pada suara |
+| 1 | `tense` | Tuturan terdengar defensif, frustrasi, tegang, pendek-pendek, atau berupa teriakan |
+| 2 | `escalated` | Tangisan atau luapan emosi yang sangat kuat hingga pembicara kehilangan kendali |
+| -1 | `discard` | Suara yang saling tumpang tindih, gangguan suara, atau potongan tuturan yang membuat emosi sulit dinilai dengan andal |
 
-## Setup
+## Hasil pada 148 potongan terbaru
 
-The project targets Python 3.12. Install uv and run from the project root.
+Regresi logistik dengan fitur nada dan energi serta fitur tetangga RAVDESS memperoleh **macro-F1 tertinggi, 0,764**, pada 29 klip dari bagian akhir adegan. Model ini mengenali 13 dari 16 klip `escalated` dan memprediksi tiga sisanya sebagai `tense`.
+
+| Model | Macro-F1 uji | Akurasi uji | Klip `escalated` dikenali |
+| --- | ---: | ---: | ---: |
+| Kelas mayoritas | 0,130 | 24,1% | 0/16 |
+| Nada dan energi + regresi logistik + tetangga RAVDESS | **0,764** | **79,3%** | **13/16** |
+| WavLM Large beku + regresi logistik + tetangga RAVDESS | 0,381 | 37,9% | 0/16 |
+
+Pada tiga lipatan pengembangan, eGeMAPS dengan regresi logistik dan fitur tetangga RAVDESS mencapai macro-F1 tertinggi, **0,611**. Penambahan fitur tetangga meningkatkan macro-F1 ketiga model regresi logistik sekitar 0,004–0,005. Data pengembangan hanya berisi empat klip `escalated`, sedangkan bagian akhir adegan berisi 16. Hasil uji menggambarkan kinerja pada bagian akhir adegan ini. [Laporan uji](outputs/argument_experiments/final.json) · [Prediksi per klip](outputs/argument_experiments/final_predictions.csv) · [Hasil pengembangan](todo.md#development-results)
+
+## Persiapan
+
+Proyek ini menggunakan Python 3.12. Pasang uv, lalu jalankan perintah berikut dari direktori utama proyek.
 
 ```powershell
 uv sync --locked
 uv run --locked python --version
 ```
 
-Source media and local model caches are shared separately. The PyAV, SciPy, scikit-learn, and Transformers workflows live in `src/`.
+Berkas media sumber dan cache model lokal dibagikan secara terpisah. Skrip yang menggunakan PyAV, SciPy, scikit-learn, dan Transformers tersedia di `src/`.
 
-## Existing runners and results
+## Skrip dan hasil yang tersedia
 
-- The pitch/energy runner computes six features from 40 ms frames at 10 ms intervals. Pitch features are median F0, F0 standard deviation, and voiced-frame fraction. Energy features are mean, standard deviation, and 95th percentile of frame RMS in dBFS. The separate RAVDESS benchmark uses `neutral`, `sad`, and `angry`, with 16/4/4 actors and 320/80/80 eligible clips across train, validation, and test. [RAVDESS baseline metrics](outputs/baseline/ravdess/metrics.json)
-- The existing scene pitch/energy and frozen WavLM Large results use the legacy cuts and `labels_dzikra.csv`. WavLM pools the final-layer mean and standard deviation into a 2,048-value embedding. The legacy scene training set had three escalated clips. [Pitch/energy metrics](outputs/baseline/scene/metrics.json) · [WavLM metrics](outputs/baseline/wavlm_scene/metrics.json)
-- The existing `day2_baseline` and `wavlm_scene` commands target the legacy scene split via `block_id`. Use the `experiments` runner below for comparisons on the labeled legacy scene data. [Baseline runner](src/day2_baseline.py) · [WavLM runner](src/wavlm_scene.py) · [Preprocessing runner](src/preprocess_scene.py)
-
-## Experiment comparison runner
-
-`src.experiments` accepts the existing `labels_dzikra.csv` schema: `clip_id`, `filepath`, `label_id`, and `block_id`. It preserves the established block split: blocks 0–23 train, 24–29 validation, and 30–34 reserved test. Rows with blank or -1 `label_id` are omitted.
-
-Run from the repository root:
-
-```powershell
-uv run --locked python -m src.experiments --manifest labels_dzikra.csv --output-dir outputs/experiments
-```
-
-The runner reuses the saved pitch/energy feature table and WavLM embeddings when their clip IDs match, and extracts eGeMAPSv02 Functionals with openSMILE. It compares majority, pitch/energy + Logistic Regression, eGeMAPS + Logistic Regression, WavLM + Logistic Regression, and eGeMAPS + RBF-SVM. RAVDESS is not part of this comparison.
-
-The runner compares on validation blocks 24–29, refits each model on blocks 0–29, and reports reserved blocks 30–34 once. `outputs/experiments/comparison.json` contains split counts, validation/test macro-F1, per-class recall, confusion matrices, and escalation error counts; `models.pkl` contains fitted models. Treat the legacy block split as fixed for comparability with existing results.
+- Skrip analisis nada dan energi menghitung enam fitur dari bingkai audio berdurasi 40 ms yang diambil setiap 10 ms. Fitur nada mencakup median F0, simpangan baku F0, dan proporsi bingkai bersuara (*voiced frames*). Fitur energi mencakup rata-rata, simpangan baku, dan persentil ke-95 dari nilai RMS tiap bingkai dalam dBFS. Tolok ukur RAVDESS menggunakan label `neutral`, `sad`, dan `angry`. Data pelatihan, validasi, dan pengujian masing-masing mencakup 16, 4, dan 4 aktor, dengan 320, 80, dan 80 klip yang memenuhi kriteria. [Metrik model dasar RAVDESS](outputs/baseline/ravdess/metrics.json)
+- WavLM menggabungkan rata-rata dan simpangan baku keluaran lapisan terakhir menjadi vektor (*embedding*) berisi 2.048 nilai. Arsip eksperimen awal menggunakan potongan lama dan `labels_dzikra.csv`. [Metrik nada dan energi terdahulu](outputs/baseline/scene/metrics.json) · [Metrik WavLM terdahulu](outputs/baseline/wavlm_scene/metrics.json)
+- Perbandingan potongan terbaru dijalankan dengan `src.argument_experiments`. Lihat perintah di [todo.md](todo.md).

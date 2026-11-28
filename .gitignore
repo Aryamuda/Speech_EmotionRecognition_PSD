@@ -14,4 +14,10 @@ raw_clips/
 /outputs/huggingface/
 /outputs/uv-cache/
 /outputs/baseline/wavlm_scene/embedding_cache/
+<<<<<<< HEAD
 
+=======
+/outputs/argument_experiments/embedding_cache/
+/outputs/argument_experiments/feature_cache/
+/outputs/argument_experiments/reference_cache/
+>>>>>>> e3ff99940b81208f54f5ebb3c8a457e2cf1484db
