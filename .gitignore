@@ -7,8 +7,11 @@ __pycache__/
 
 # Source media shared separately
 /data/raw/
+outputs/experiments/ravdess_egemaps_features.npz
+raw_clips/
 
 # Local caches alongside tracked baseline results
 /outputs/huggingface/
 /outputs/uv-cache/
 /outputs/baseline/wavlm_scene/embedding_cache/
+
