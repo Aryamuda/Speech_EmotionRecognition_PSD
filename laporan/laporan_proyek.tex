@@ -1,0 +1,306 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage[colorlinks=true,linkcolor=primaryblue,urlcolor=primaryblue,citecolor=primaryblue]{hyperref}
+
+\emergencystretch=1.5em
+
+\definecolor{primaryblue}{RGB}{0,102,204}
+\definecolor{softblue}{RGB}{219,234,254}
+\definecolor{softorange}{RGB}{255,237,213}
+\definecolor{accentorange}{RGB}{217,115,31}
+\definecolor{softgreen}{RGB}{220,252,231}
+\definecolor{softred}{RGB}{254,226,226}
+\definecolor{codebg}{RGB}{248,249,250}
+\definecolor{codeframe}{RGB}{222,226,230}
+
+\titleformat{\chapter}[display]
+  {\normalfont\LARGE\bfseries\color{primaryblue}}
+  {\chaptertitlename\ \thechapter}{14pt}{\huge\bfseries\color{primaryblue}}
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\huge\bfseries}
+  {}{0pt}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primaryblue}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{primaryblue}}{\thesubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{Laporan Proyek Sains Data}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\renewcommand{\lstlistingname}{Kode}
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=2,
+  keepspaces=true,
+  columns=flexible
+}
+
+\setlength{\parskip}{0.4em}
+
+\begin{document}
+
+% ===================== HALAMAN SAMPUL =====================
+\begin{titlepage}
+  \centering
+  \vspace*{3.2cm}
+  {\LARGE\bfseries Laporan Proyek Sains Data\par}
+  \vspace{0.8cm}
+  {\Large Pengenalan Emosi Ucapan pada Adegan Film \textit{Anatomy of a Fall} Menggunakan Fitur Akustik dan Kemiripan Tetangga RAVDESS\par}
+  \vspace{2.2cm}
+
+  {\bfseries Disusun Oleh:\par}
+  \vspace{0.4cm}
+  [Nama Mahasiswa 1] ([NIM 1])\\[0.35cm]
+  [Nama Mahasiswa 2] ([NIM 2])\\[0.35cm]
+  [Nama Mahasiswa 3] ([NIM 3])\par
+
+  \vfill
+  \begin{center}
+  {\bfseries
+  Program Studi Sains Data\\
+  Fakultas Sains\\
+  Institut Teknologi Sumatera\\
+  2026}
+  \end{center}
+  \vspace*{1.5cm}
+\end{titlepage}
+
+% ===================== DAFTAR ISI, GAMBAR, TABEL =====================
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% ===================== BAB 1: PENDAHULUAN =====================
+\chapter{PENDAHULUAN}
+
+\section{Latar Belakang}
+Pengenalan emosi ucapan (\textit{Speech Emotion Recognition}/SER) merupakan komponen penting dalam analisis interaksi manusia, namun kinerja model SER sering kali menurun ketika diterapkan pada audio dunia nyata yang ekspresif dan dinamis. Sebagian besar dataset tolok ukur seperti RAVDESS direkam dalam kondisi studio dengan aktor yang memeragakan emosi secara terisolasi, sedangkan tuturan alami dalam adegan konflik memiliki variasi nada, energi, dan intensitas yang jauh lebih kompleks.
+
+Pada proyek ini, kami membangun pipeline klasifikasi emosi ucapan pada satu adegan argumen dari film \textit{Anatomy of a Fall} (rentang 1:26:50--1:37:01) yang terdiri atas 148 potongan audio berlabel. Selain mengevaluasi fitur akustik tradisional (nada dan energi serta eGeMAPS) dan representasi pembelajaran mendalam (\textit{frozen} WavLM Large), kami juga menguji transfer informasi lintas-domain menggunakan fitur fraksi emosi 5-tetangga terdekat (\textit{5-nearest neighbors}) dari dataset RAVDESS.
+
+\section{Rumusan Masalah}
+Berdasarkan latar belakang tersebut, rumusan masalah dalam proyek ini adalah:
+\begin{enumerate}
+  \item Bagaimana memproses dan menyusun pembagian data kronologis serta lipatan validasi terkelompok (\textit{grouped folds}) pada 148 potongan audio adegan argumen agar bebas dari kebocoran konteks dialog?
+  \item Bagaimana membandingkan kinerja representasi fitur nada/energi (6 fitur), eGeMAPS, dan \textit{embedding} WavLM Large beku (2.048 dimensi) pada klasifikasi tiga kelas emosi (\texttt{neutral}, \texttt{tense}, \texttt{escalated})?
+  \item Sejauh mana penambahan fitur kemiripan 5-tetangga RAVDESS meningkatkan kinerja klasifikasi pada data pengembangan dan data uji kronologis?
+\end{enumerate}
+
+\section{Tujuan Proyek}
+
+\subsection{Tujuan Umum}
+Membangun dan mengevaluasi pipeline pengenalan emosi ucapan berbasis Python untuk mengklasifikasikan intensitas emosi pada adegan argumen film \textit{Anatomy of a Fall} dengan memanfaatkan fitur akustik dan transfer fitur tetangga RAVDESS.
+
+\subsection{Tujuan Khusus}
+\begin{enumerate}
+  \item Menyeragamkan 148 potongan audio adegan argumen menjadi format WAV mono PCM16 16~kHz beserta manifest pelacakan di \texttt{data/processed/argument\_clips/}.
+  \item Membangun pembagian data beku (\texttt{data/annotations/argument\_split.csv}) dengan batas jeda minimal 2 detik antar-rentang anotasi untuk memisahkan kelompok dialog menjadi 119 klip pengembangan (3 lipatan) dan 29 klip uji kronologis.
+  \item Mengimplementasikan ekstraksi fitur nada dan energi (\texttt{src/audio\_features.py}), \textit{embedding} WavLM Large (\texttt{src/wavlm\_scene.py}), serta fitur eGeMAPS melalui openSMILE.
+  \item Mengevaluasi model \textit{Majority}, \textit{Logistic Regression}, dan \textit{RBF-SVM} dengan dan tanpa fitur 5-tetangga RAVDESS pada data pengembangan maupun pengujian akhir (\texttt{src/argument\_experiments.py}).
+\end{enumerate}
+
+\section{Sasaran Proyek}
+Sasaran yang dicapai dalam proyek ini adalah:
+\begin{enumerate}
+  \item Tersedianya dataset audio terproses 148 klip dengan anotasi lengkap (\texttt{labels.csv}) dan pembagian data deterministik (\texttt{argument\_split.csv}).
+  \item Tersedianya skrip eksperimen yang dapat direproduksi untuk menghasilkan metrik pengembangan, evaluasi akhir, prediksi per klip, dan model tersimpan di \texttt{outputs/argument\_experiments/}.
+  \item Diperolehnya model terbaik pada pengujian kronologis akhir dengan \textit{macro-F1} sebesar 0,764 dan akurasi 79,3\% menggunakan fitur nada dan energi + regresi logistik + tetangga RAVDESS.
+\end{enumerate}
+
+\section{Manfaat Proyek}
+Proyek ini memberikan gambaran empiris mengenai efektivitas fitur akustik sederhana dibandingkan \textit{embedding} model fondasi ucapan (\textit{WavLM Large}) pada skenario pergeseran distribusi emosi (\textit{domain shift}) menuju tuturan yang sangat intens (\texttt{escalated}).
+
+% ===================== BAB 2: PERENCANAAN PROYEK =====================
+\chapter{PERENCANAAN PROYEK}
+
+\section{Gambaran Umum Sistem}
+Sistem dirancang sebagai pipeline pemrosesan data dan eksperimen pembelajaran mesin berbasis Python 3.12 yang dikelola menggunakan \texttt{uv}. Alur kerja dimulai dari pra-pemrosesan audio mentah, pembuatan pembagian data berbasis jeda dialog, ekstraksi fitur akustik/embedding, hingga pelatihan dan evaluasi model klasifikasi.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm and 1.0cm,
+  box/.style={rectangle, rounded corners, draw=primaryblue, fill=softblue, text width=3.0cm, align=center, minimum height=1.1cm, font=\small}
+]
+  \node[box] (raw) {Audio Mentah\\(\texttt{raw\_clips})};
+  \node[box, right=of raw] (prep) {Pra-pemrosesan\\Mono 16~kHz\\(\texttt{preprocess\_scene.py})};
+  \node[box, right=of prep] (split) {Pembagian Data\\3-Fold + Holdout\\(\texttt{argument\_split.py})};
+  \node[box, below=of split] (feat) {Ekstraksi Fitur\\Pitch/Energy, eGeMAPS, WavLM};
+  \node[box, left=of feat] (knn) {Fitur Tetangga\\5-NN RAVDESS\\(\texttt{argument\_experiments.py})};
+  \node[box, left=of knn] (eval) {Evaluasi \& Model\\(\texttt{final.json}, \texttt{models.pkl})};
+
+  \draw[-{Latex}] (raw) -- (prep);
+  \draw[-{Latex}] (prep) -- (split);
+  \draw[-{Latex}] (split) -- (feat);
+  \draw[-{Latex}] (feat) -- (knn);
+  \draw[-{Latex}] (knn) -- (eval);
+\end{tikzpicture}
+\caption{Arsitektur pipeline pengenalan emosi ucapan pada proyek.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Dataset dan Kriteria Pelabelan}
+Dataset utama terdiri atas 148 potongan audio dari adegan argumen film \textit{Anatomy of a Fall} yang melibatkan pembicara \texttt{Samuel}, \texttt{Sandra}, dan \texttt{Both}. Pelabelan dilakukan menggunakan empat kategori pada \texttt{labels.csv}:
+
+\begin{table}[H]
+\centering
+\caption{Kriteria pelabelan emosi pada dataset adegan argumen.}
+\label{tab:labels}
+\begin{tabular}{@{}clp{8.5cm}@{}}
+\toprule
+\texttt{label\_id} & \texttt{label} & Kriteria Pelabelan dari Audio \\
+\midrule
+0 & \texttt{neutral} & Tuturan tenang dan lugas, dengan sedikit ketegangan pada suara. \\
+1 & \texttt{tense} & Tuturan terdengar defensif, frustrasi, tegang, pendek-pendek, atau berupa teriakan. \\
+2 & \texttt{escalated} & Tangisan atau luapan emosi yang sangat kuat hingga pembicara kehilangan kendali. \\
+-1 & \texttt{discard} & Suara tumpang tindih, gangguan suara, atau potongan yang sulit dinilai dengan andal. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Selain dataset adegan, dataset **RAVDESS** digunakan sebagai tolok ukur terpisah (pembagian aktor 16 latih / 4 validasi / 4 uji) sekaligus sebagai basis referensi untuk menghitung fitur fraksi emosi 5-tetangga terdekat pada eksperimen transfer.
+
+\section{Pembagian Data (\textit{Data Splitting})}
+Untuk mencegah kebocoran informasi antar-klip yang berada dalam satu percakapan yang sama, \texttt{src/argument\_split.py} menggunakan jeda minimal 2 detik antar-rentang waktu anotasi sebagai batas kelompok dialog. Dari 148 klip berlabel:
+\begin{itemize}
+  \item \textbf{Data Pengembangan (119 klip)}: Dibagi menjadi 3 lipatan validasi silang terkelompok (\textit{grouped folds}) dengan distribusi kelas 76 \texttt{neutral}, 39 \texttt{tense}, dan 4 \texttt{escalated}.
+  \item \textbf{Data Uji Kronologis (29 klip)}: Diambil dari bagian akhir adegan mulai detik ke-464,143 dengan distribusi 7 \texttt{neutral}, 6 \texttt{tense}, dan 16 \texttt{escalated}.
+\end{itemize}
+
+\section{Lingkungan Pengembangan}
+Proyek menggunakan Python 3.12 dengan dependensi yang dikunci pada \texttt{pyproject.toml} dan \texttt{uv.lock}, meliputi \texttt{librosa}, \texttt{soundfile}, \texttt{numpy}, \texttt{pandas}, \texttt{scipy}, \texttt{scikit-learn}, \texttt{joblib}, serta \texttt{openSMILE 2.6.0}, \texttt{PyTorch 2.15.0 (CPU)}, dan \texttt{Transformers 5.24.1} untuk ekstraksi eGeMAPS dan WavLM Large.
+
+% ===================== BAB 3: PELAKSANAAN PROYEK =====================
+\chapter{PELAKSANAAN PROYEK}
+
+\section{Pra-pemrosesan Audio}
+Seluruh 148 klip mentah dikonversi menjadi format WAV mono PCM16 dengan laju sampel 16~kHz dan disimpan ke \texttt{data/processed/argument\_clips/} dalam subfolder pembicara (\texttt{Samuel}, \texttt{Sandra}, \texttt{Both}). Klip nomor 6 menggunakan sumber terkoreksi berdurasi 2,906 detik. Lokasi berkas mentah dan hasil pemrosesan dicatat pada \texttt{data/processed/argument\_clips/manifest.csv}.
+
+\section{Ekstraksi Fitur}
+Tiga jenis representasi fitur diekstraksi pada proyek ini:
+\begin{enumerate}
+  \item \textbf{Fitur Nada dan Energi (\texttt{src/audio\_features.py})}: Menghitung 6 fitur statistik dari bingkai audio berdurasi 40~ms dengan pergeseran (\textit{hop}) 10~ms. Fitur nada mencakup median $F_0$, simpangan baku $F_0$, dan proporsi bingkai bersuara (\textit{voiced frames}). Fitur energi mencakup rata-rata, simpangan baku, dan persentil ke-95 dari nilai RMS tiap bingkai dalam satuan dBFS.
+  \item \textbf{eGeMAPS}: Ekstraksi fitur akustik standar menggunakan pustaka \texttt{openSMILE}.
+  \item \textbf{WavLM Large Beku (\texttt{src/wavlm\_scene.py})}: Menggabungkan rata-rata dan simpangan baku keluaran lapisan terakhir model \textit{WavLM Large} menjadi vektor \textit{embedding} berdimensi 2.048, dengan cache lokal di \texttt{outputs/huggingface/hub}.
+\end{enumerate}
+
+\section{Transfer Fitur Tetangga RAVDESS dan Pelatihan Model}
+Pada \texttt{src/argument\_experiments.py}, eksperimen transfer menambahkan fitur fraksi emosi dari 5 tetangga terdekat (\textit{5-nearest neighbors}) pada ruang fitur yang sesuai dari dataset RAVDESS. Evaluasi dilakukan pada dua tahap:
+\begin{itemize}
+  \item \textbf{Tahap Pengembangan}: Evaluasi \textit{out-of-fold} pada 3 lipatan untuk membandingkan varian \textit{audio-only} dan \textit{RAVDESS neighbors} pada model \texttt{majority}, \texttt{pitch\_energy\_logistic}, \texttt{egemaps\_logistic}, \texttt{egemaps\_rbf\_svm}, dan \texttt{wavlm\_logistic}.
+  \item \textbf{Tahap Pengujian Akhir (\texttt{--final})}: Memilih varian dengan \textit{macro-F1} pengembangan tertinggi untuk setiap model utama, melatih ulang pada seluruh 119 klip pengembangan, lalu menguji pada 29 klip akhir adegan. Hasil disimpan ke \texttt{outputs/argument\_experiments/final.json}, \texttt{final\_predictions.csv}, dan \texttt{models.pkl}.
+\end{itemize}
+
+% ===================== BAB 4: HASIL DAN PEMBAHASAN =====================
+\chapter{HASIL DAN PEMBAHASAN}
+
+\section{Hasil pada Data Pengembangan (3-Fold)}
+Tabel~\ref{tab:dev_results} merangkum skor \textit{macro-F1} \textit{out-of-fold} pada 119 klip pengembangan.
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan \textit{macro-F1} pada 3 lipatan data pengembangan (119 klip).}
+\label{tab:dev_results}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Audio Only & + Tetangga RAVDESS & Selisih \\
+\midrule
+Majority & 0,260 & --- & --- \\
+Pitch/Energy + Logistic Regression & 0,486 & 0,490 & +0,004 \\
+eGeMAPS + Logistic Regression & 0,606 & \textbf{0,611} & +0,005 \\
+Frozen WavLM Large + Logistic Regression & 0,368 & 0,372 & +0,004 \\
+eGeMAPS + RBF-SVM & 0,500 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Penambahan fitur 5-tetangga RAVDESS secara konsisten meningkatkan \textit{macro-F1} ketiga model regresi logistik sebesar 0,004 hingga 0,005. Pada data pengembangan yang hanya memiliki 4 klip \texttt{escalated}, model eGeMAPS + regresi logistik + tetangga RAVDESS mencapai \textit{macro-F1} tertinggi sebesar \textbf{0,611}.
+
+\section{Hasil pada Pengujian Kronologis Akhir (29 Klip)}
+Pada pengujian akhir yang memuat 7 klip \texttt{neutral}, 6 klip \texttt{tense}, dan 16 klip \texttt{escalated}, ketiga model utama dievaluasi menggunakan varian terbaik dari tahap pengembangan (Tabel~\ref{tab:test_results}).
+
+\begin{table}[H]
+\centering
+\caption{Hasil evaluasi pada 29 klip uji kronologis akhir.}
+\label{tab:test_results}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Macro-F1 & Akurasi & Recall Neutral & Recall Tense & Recall Escalated \\
+\midrule
+Majority & 0,130 & 24,1\% & 7/7 (100\%) & 0/6 (0\%) & 0/16 (0\%) \\
+Pitch/Energy + Logistic + Neighbors & \textbf{0,764} & \textbf{79,3\%} & 5/7 (71,4\%) & 5/6 (83,3\%) & \textbf{13/16 (81,3\%)} \\
+WavLM Large + Logistic + Neighbors & 0,381 & 37,9\% & 7/7 (100\%) & 4/6 (66,7\%) & 0/16 (0\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pembahasan}
+Hasil pengujian menunjukkan kontras yang jelas antara fitur akustik eksplisit dan \textit{embedding} WavLM Large beku:
+\begin{itemize}
+  \item \textbf{Pitch/Energy + Logistic Regression + Neighbors} berhasil mengenali 13 dari 16 klip \texttt{escalated} dan hanya salah mengklasifikasikan 3 sisanya sebagai \texttt{tense}. Fitur nada ($F_0$) dan energi (RMS dBFS) mampu menangkap lonjakan intensitas vokal secara langsung meskipun jumlah sampel \texttt{escalated} pada data latih sangat sedikit (4 klip).
+  \item \textbf{Frozen WavLM Large + Logistic Regression + Neighbors} gagal mengenali satu pun klip \texttt{escalated} (0/16) dan memprediksi 15 di antaranya sebagai \texttt{tense}. Hal ini mengindikasikan bahwa \textit{embedding} berdimensi tinggi (2.048 dimensi) pada model linear rentan mengalami \textit{overfitting} terhadap distribusi kelas pengembangan yang didominasi \texttt{neutral} dan \texttt{tense}.
+\end{itemize}
+
+% ===================== BAB 5: PENUTUP =====================
+\chapter{PENUTUP}
+
+\section{Kesimpulan}
+\begin{enumerate}
+  \item Pipeline pengenalan emosi ucapan pada 148 klip adegan argumen \textit{Anatomy of a Fall} berhasil dibangun dengan pembagian data kronologis bebas kebocoran dialog (119 klip pengembangan, 29 klip uji).
+  \item Penambahan fitur 5-tetangga RAVDESS memberikan peningkatan konsisten (+0,004 hingga +0,005 \textit{macro-F1}) pada seluruh model regresi logistik di tahap pengembangan.
+  \item Pada pengujian akhir, model sederhana **Pitch/Energy + Logistic Regression + RAVDESS Neighbors** mencapai kinerja terbaik dengan \textit{macro-F1} **0,764** dan akurasi **79,3\%**, jauh mengungguli *Frozen WavLM Large* (\textit{macro-F1} 0,381) terutama dalam mendeteksi kelas \texttt{escalated}.
+\end{enumerate}
+
+\section{Saran}
+\begin{enumerate}
+  \item Menambahkan jumlah sampel \texttt{escalated} pada data latih atau menerapkan teknik penyeimbangan kelas untuk meningkatkan stabilitas model berdimensi tinggi.
+  \item Mengeksplorasi \textit{fine-tuning} sebagian lapisan WavLM atau reduksi dimensi sebelum pengklasifikasi linear.
+\end{enumerate}
+
+% ===================== LAMPIRAN =====================
+\appendix
+\chapter{Perintah Reproduksi Eksperimen}
+Berikut adalah perintah yang digunakan untuk menjalankan eksperimen pengembangan dan pengujian akhir dari direktori utama proyek (\texttt{src.argument\_experiments}):
+
+\begin{lstlisting}[language=bash,caption=Perintah eksekusi eksperimen argumen]
+python -m src.argument_experiments --models majority pitch_energy_logistic
+python -m src.argument_experiments --transfer --models egemaps_logistic egemaps_rbf_svm
+python -m src.argument_experiments --transfer --models pitch_energy_logistic wavlm_logistic
+python -m src.argument_experiments --transfer --final --models majority pitch_energy_logistic wavlm_logistic
+\end{lstlisting}
+
+\end{document}
